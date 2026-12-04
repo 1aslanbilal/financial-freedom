@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Harcama Ekle</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,12 +13,15 @@
   .sub { font-size: 13px; color: #888; margin-bottom: 24px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
   .full { grid-template-columns: 1fr; }
+  .hidden { display: none; }
   label { font-size: 12px; font-weight: 500; color: #555; display: block; margin-bottom: 5px; }
-  input, select { width: 100%; padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 14px; color: #222; outline: none; transition: border-color 0.15s; }
+  input, select { width: 100%; padding: 9px 12px; border: 1.5px solid #e0e0e0; border-radius: 8px; font-size: 16px; color: #222; outline: none; transition: border-color 0.15s; background: white; }
   input:focus, select:focus { border-color: #4f6ef7; }
+  .onizleme { font-size: 12px; color: #4f6ef7; margin-top: 6px; min-height: 16px; }
   .btn { width: 100%; padding: 12px; background: #4f6ef7; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: background 0.15s; }
   .btn:hover { background: #3a56d4; }
   .btn:active { background: #2e46c0; transform: scale(0.99); }
+  .btn:disabled { background: #a9b6f5; cursor: wait; transform: none; }
   .status { margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
   .ok { background: #eafaf1; color: #1e7e34; border: 1px solid #b7e4c7; display: block; }
   .err { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; display: block; }
@@ -36,7 +40,7 @@
     </div>
     <div>
       <label>Tutar (₺)</label>
-      <input type="number" id="tutar" placeholder="0" min="0" step="0.01" />
+      <input type="number" id="tutar" placeholder="0" min="0" step="0.01" inputmode="decimal" />
     </div>
   </div>
 
@@ -50,21 +54,29 @@
   <div class="row">
     <div>
       <label>Kategori</label>
+      <!-- Bu liste Sheet'teki "Aylık Bütçe" kategori adlarıyla harfi harfine aynı olmalı. -->
       <select id="kategori">
-        <option value="Kredi Kart Borcu">Kredi Kart Borcu</option>
-        <option value="Elektrik, Su, Doğalgaz">Elektrik, Su, Doğalgaz</option>
-        <option value="İnternet & Telefon">İnternet & Telefon</option>
-        <option value="Market & Gıda" selected>Market & Gıda</option>
-        <option value="Ulaşım">Ulaşım</option>
-        <option value="Sağlık & İlaç">Sağlık & İlaç</option>
-        <option value="Sigorta">Sigorta</option>
-        <option value="Yemek & Kafe">Yemek & Kafe</option>
-        <option value="Eğlence & Etkinlik">Eğlence & Etkinlik</option>
-        <option value="Giyim & Aksesuar">Giyim & Aksesuar</option>
-        <option value="Hobi & Spor">Hobi & Spor</option>
-        <option value="Abonelikler">Abonelikler</option>
-        <option value="Seyahat">Seyahat</option>
-        <option value="Diğer">Diğer</option>
+        <optgroup label="Zorunlu">
+          <option value="Kredi Kart Borcu">Kredi Kart Borcu</option>
+          <option value="Elektrik, Su, Doğalgaz">Elektrik, Su, Doğalgaz</option>
+          <option value="İnternet & Telefon">İnternet & Telefon</option>
+          <option value="Market & Gıda" selected>Market & Gıda</option>
+          <option value="Ulaşım">Ulaşım</option>
+          <option value="Sağlık & İlaç">Sağlık & İlaç</option>
+          <option value="Sigorta & Vergi">Sigorta & Vergi</option>
+          <option value="Diğer">Diğer</option>
+        </optgroup>
+        <optgroup label="İstekler">
+          <option value="Yemek & Kafe">Yemek & Kafe</option>
+          <option value="Eğlence & Etkinlik">Eğlence & Etkinlik</option>
+          <option value="Giyim & Aksesuar">Giyim & Aksesuar</option>
+          <option value="Hobi & Spor">Hobi & Spor</option>
+          <option value="Abonelikler">Abonelikler</option>
+          <option value="Büşra">Büşra</option>
+          <option value="Seyahat">Seyahat</option>
+          <option value="Kişisel Bakım">Kişisel Bakım</option>
+          <option value="Ev & Teknoloji">Ev & Teknoloji</option>
+        </optgroup>
       </select>
     </div>
     <div>
@@ -78,6 +90,23 @@
     </div>
   </div>
 
+  <div class="row full" id="taksitSatir" style="margin-bottom:14px">
+    <div>
+      <label>Taksit</label>
+      <select id="taksit">
+        <option value="1" selected>Peşin</option>
+        <option value="2">2 taksit</option>
+        <option value="3">3 taksit</option>
+        <option value="4">4 taksit</option>
+        <option value="5">5 taksit</option>
+        <option value="6">6 taksit</option>
+        <option value="9">9 taksit</option>
+        <option value="12">12 taksit</option>
+      </select>
+      <div class="onizleme" id="onizleme"></div>
+    </div>
+  </div>
+
   <div class="row full" style="margin-bottom:6px">
     <div>
       <label>Not (opsiyonel)</label>
@@ -85,19 +114,38 @@
     </div>
   </div>
 
-  <button class="btn" onclick="gonder()">Sheets'e Ekle →</button>
+  <button class="btn" id="btn" onclick="gonder()">Sheets'e Ekle →</button>
   <div class="status" id="status"></div>
 </div>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyp-7sxaEbUgS-vbSTHCq5gG9fCPzcrVAN7veHpRCtAo5NTDij5bTi37iw8nfR52hM5OQ/exec";
 
-const today = new Date().toISOString().split("T")[0];
-document.getElementById("tarih").value = today;
+// Gizli anahtar: iPhone kısayolundaki #key=... kısmından okunur, cihazda saklanır.
+// Anahtar repoda tutulmaz.
+function anahtarOku() {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) {
+    try { localStorage.setItem("ftKey", decodeURIComponent(m[1])); } catch (e) {}
+    return decodeURIComponent(m[1]);
+  }
+  try { return localStorage.getItem("ftKey") || ""; } catch (e) { return ""; }
+}
+const KEY = anahtarOku();
+
+function bugun() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+document.getElementById("tarih").value = bugun();
 
 function formatTarih(val) {
   const [y, m, d] = val.split("-");
   return d + "." + m + "." + y;
+}
+
+function tl(n) {
+  return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
 }
 
 function setStatus(type, msg) {
@@ -106,41 +154,87 @@ function setStatus(type, msg) {
   el.textContent = msg;
 }
 
+// Taksit seçimi yalnızca kredi kartında görünür.
+function taksitGuncelle() {
+  const kk = document.getElementById("odeme").value === "Kredi Kartı";
+  document.getElementById("taksitSatir").classList.toggle("hidden", !kk);
+  if (!kk) document.getElementById("taksit").value = "1";
+  onizlemeGuncelle();
+}
+
+function onizlemeGuncelle() {
+  const n = Number(document.getElementById("taksit").value);
+  const t = Number(document.getElementById("tutar").value);
+  const el = document.getElementById("onizleme");
+  if (n <= 1 || !t || t <= 0) { el.textContent = ""; return; }
+  const kurus = Math.round(t * 100);
+  const aylik = Math.floor(kurus / n) / 100;
+  const son = (kurus - Math.floor(kurus / n) * (n - 1)) / 100;
+  el.textContent = tl(t) + " → " + n + " × " + tl(aylik) +
+    (son !== aylik ? " (son taksit " + tl(son) + ")" : "") +
+    " · bu ay + sonraki " + (n - 1) + " ay";
+}
+
+document.getElementById("odeme").addEventListener("change", taksitGuncelle);
+document.getElementById("taksit").addEventListener("change", onizlemeGuncelle);
+document.getElementById("tutar").addEventListener("input", onizlemeGuncelle);
+taksitGuncelle();
+
+function kimlik() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+let gonderiliyor = false;
+
 function gonder() {
+  if (gonderiliyor) return; // çift dokunma / Enter tekrarını engelle
+
   const tarih    = document.getElementById("tarih").value;
   const tutar    = document.getElementById("tutar").value;
   const aciklama = document.getElementById("aciklama").value.trim();
   const kategori = document.getElementById("kategori").value;
   const odeme    = document.getElementById("odeme").value;
   const not      = document.getElementById("not").value.trim();
+  const taksit   = odeme === "Kredi Kartı" ? document.getElementById("taksit").value : "1";
 
+  if (!tarih) return setStatus("err", "Tarih seçin.");
   if (!aciklama) return setStatus("err", "Açıklama boş bırakılamaz.");
   if (!tutar || Number(tutar) <= 0) return setStatus("err", "Geçerli bir tutar girin.");
 
+  gonderiliyor = true;
+  const btn = document.getElementById("btn");
+  btn.disabled = true;
   setStatus("loading", "Gönderiliyor...");
 
   const params = new URLSearchParams({
-    tarih: formatTarih(tarih), aciklama, kategori, tutar, odeme, not
+    tarih: formatTarih(tarih), aciklama, kategori, tutar, odeme, not,
+    taksit, rid: kimlik(), key: KEY
   });
 
   fetch(SCRIPT_URL + "?" + params.toString())
     .then(r => r.json())
     .then(data => {
       if (data.success) {
-        setStatus("ok", "✓ Kaydedildi: " + aciklama + " — " + Number(tutar).toLocaleString("tr-TR") + " ₺ (" + kategori + ")");
+        const n = Number(taksit);
+        setStatus("ok", "✓ Kaydedildi: " + aciklama + " — " + tl(Number(tutar)) +
+          (n > 1 ? " (" + n + " taksit)" : "") + " (" + kategori + ")");
         document.getElementById("aciklama").value = "";
         document.getElementById("tutar").value = "";
         document.getElementById("not").value = "";
-        document.getElementById("tarih").value = today;
+        document.getElementById("taksit").value = "1";
+        document.getElementById("tarih").value = bugun();
+        onizlemeGuncelle();
       } else {
         setStatus("err", "Hata: " + (data.hata || "Bilinmeyen hata"));
       }
     })
-    .catch(() => setStatus("err", "Bağlantı hatası. İnternet bağlantınızı kontrol edin."));
+    .catch(() => setStatus("err", "Bağlantı hatası. Sheet'i kontrol etmeden tekrar göndermeyin."))
+    .finally(() => { gonderiliyor = false; btn.disabled = false; });
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Enter") gonder();
+  if (e.key === "Enter" && e.target.tagName !== "SELECT") { e.preventDefault(); gonder(); }
 });
 </script>
 </body>
